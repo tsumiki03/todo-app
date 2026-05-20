@@ -1,5 +1,6 @@
 from django.db import models
 
+
 class Todo(models.Model):
     user_id = models.CharField(max_length=128, db_index=True, null=True, blank=True)
     title = models.CharField(max_length=200)
