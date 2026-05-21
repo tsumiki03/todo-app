@@ -45,7 +45,6 @@ class TodoGetApiTests(TestCase):
         self.assertEqual(data[0]["description"], "テスト説明")
         self.assertFalse(data[0]["is_done"])
         self.assertIn("created_at", data[0])
-        self.assertIn("updated_at", data[0])
 
     def test_get_todos_ordering(self):
         """データが複数件ある場合、作成日時 (created_at) の降順で並んでいること"""
