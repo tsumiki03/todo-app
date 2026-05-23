@@ -16,7 +16,7 @@ class TodoSchema(Schema):
 
 class TodoCreateSchema(Schema):
     title: str = Field(..., min_length=1, max_length=200)
-    description: str
+    description: str = ""
 
 
 class TodoUpdateSchema(Schema):
