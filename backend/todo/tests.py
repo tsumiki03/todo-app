@@ -1,3 +1,4 @@
+import json
 from django.test import TestCase
 from ninja.testing import TestClient
 from .api import router
@@ -58,3 +59,56 @@ class TodoGetApiTests(TestCase):
         self.assertEqual(len(data), 2)
         self.assertEqual(data[0]["id"], todo_new.id)
         self.assertEqual(data[1]["id"], todo_old.id)
+
+
+class TodoPostApiTests(TestCase):
+    def setUp(self):
+        self.ninja_client = TestClient(router)
+
+    def test_success_create_todo(self):
+        """正しいタイトルと説明文を送ると、DBに1件増えて、正しい構造の TodoSchema が返ること"""
+        payload = {"title": "テストタスク", "description": "テスト説明"}
+        response = self.ninja_client.post("/", data=payload, content_type="application/json")
+
+        self.assertEqual(response.status_code, 200)
+        data = response.json()
+        self.assertEqual(Todo.objects.count(), 1)
+        created_todo = Todo.objects.first()
+        self.assertEqual(data["id"], created_todo.id)
+        self.assertEqual(data["title"], "テストタスク")
+        self.assertEqual(data["description"], "テスト説明")
+        self.assertFalse(data["is_done"])
+        self.assertIn("created_at", data)
+
+    def test_fail_create_todo_title_empty(self):
+        """タイトルが空の状態で送ると422エラーが返り、DBにデータが登録されないこと"""
+        payload = {"title": "", "description": "タイトルが空のテスト"}
+        response = self.ninja_client.post("/", data=payload, content_type="application/json")
+
+        self.assertEqual(response.status_code, 422)
+        self.assertEqual(Todo.objects.count(), 0)
+
+    def test_fail_create_todo_long_title(self):
+        """タイトルが200文字より長いと422エラーが返り、DBにデータが登録されないこと"""
+        long_title = "a" * 201
+        payload = {"title": long_title, "description": "タイトルが長過ぎるテスト"}
+        response = self.ninja_client.post("/", data=payload, content_type="application/json")
+
+        self.assertEqual(response.status_code, 422)
+        self.assertEqual(Todo.objects.count(), 0)
+
+    def test_success_create_todo_max_length_title(self):
+        """タイトルが200文字 (上限ちょうど) だとDBに1件増えて、正しい構造の TodoSchema が返ること"""
+        max_length_title = "a" * 200
+        payload = {"title": max_length_title, "description": "タイトル長が上限ちょうどのテスト"}
+        response = self.ninja_client.post("/", data=payload, content_type="application/json")
+
+        self.assertEqual(response.status_code, 200)
+        data = response.json()
+        self.assertEqual(Todo.objects.count(), 1)
+        created_todo = Todo.objects.first()
+        self.assertEqual(data["id"], created_todo.id)
+        self.assertEqual(data["title"], max_length_title)
+        self.assertEqual(data["description"], "タイトル長が上限ちょうどのテスト")
+        self.assertFalse(data["is_done"])
+        self.assertIn("created_at", data)
