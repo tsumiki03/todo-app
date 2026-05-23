@@ -67,9 +67,7 @@ class TodoPostApiTests(TestCase):
     def test_success_create_todo(self):
         """正しいタイトルと説明文を送ると、DBに1件増えて、正しい構造の TodoSchema が返ること"""
         payload = {"title": "テストタスク", "description": "テスト説明"}
-        response = self.ninja_client.post(
-            "/", data=payload, content_type="application/json"
-        )
+        response = self.ninja_client.post("/", json=payload)
 
         self.assertEqual(response.status_code, 200)
         data = response.json()
@@ -84,9 +82,7 @@ class TodoPostApiTests(TestCase):
     def test_fail_create_todo_title_empty(self):
         """タイトルが空の状態で送ると422エラーが返り、DBにデータが登録されないこと"""
         payload = {"title": "", "description": "タイトルが空のテスト"}
-        response = self.ninja_client.post(
-            "/", data=payload, content_type="application/json"
-        )
+        response = self.ninja_client.post("/", json=payload)
 
         self.assertEqual(response.status_code, 422)
         self.assertEqual(Todo.objects.count(), 0)
@@ -95,9 +91,7 @@ class TodoPostApiTests(TestCase):
         """タイトルが200文字より長いと422エラーが返り、DBにデータが登録されないこと"""
         long_title = "a" * 201
         payload = {"title": long_title, "description": "タイトルが長過ぎるテスト"}
-        response = self.ninja_client.post(
-            "/", data=payload, content_type="application/json"
-        )
+        response = self.ninja_client.post("/", json=payload)
 
         self.assertEqual(response.status_code, 422)
         self.assertEqual(Todo.objects.count(), 0)
@@ -109,9 +103,7 @@ class TodoPostApiTests(TestCase):
             "title": max_length_title,
             "description": "タイトル長が上限ちょうどのテスト",
         }
-        response = self.ninja_client.post(
-            "/", data=payload, content_type="application/json"
-        )
+        response = self.ninja_client.post("/", json=payload)
 
         self.assertEqual(response.status_code, 200)
         data = response.json()
@@ -126,9 +118,7 @@ class TodoPostApiTests(TestCase):
     def test_success_create_todo_description_empty(self):
         """説明が空の状態で送っても登録が成功すること"""
         payload = {"title": "テストタスク", "description": ""}
-        response = self.ninja_client.post(
-            "/", data=payload, content_type="application/json"
-        )
+        response = self.ninja_client.post("/", json=payload)
 
         self.assertEqual(response.status_code, 200)
         data = response.json()
