@@ -112,3 +112,18 @@ class TodoPostApiTests(TestCase):
         self.assertEqual(data["description"], "タイトル長が上限ちょうどのテスト")
         self.assertFalse(data["is_done"])
         self.assertIn("created_at", data)
+
+    def test_success_create_todo_description_empty(self):
+        """説明が空の状態で送っても登録が成功すること"""
+        payload = {"title": "テストタスク", "description": ""}
+        response = self.ninja_client.post("/", data=payload, content_type="application/json")
+
+        self.assertEqual(response.status_code, 200)
+        data = response.json()
+        self.assertEqual(Todo.objects.count(), 1)
+        created_todo = Todo.objects.first()
+        self.assertEqual(data["id"], created_todo.id)
+        self.assertEqual(data["title"], "テストタスク")
+        self.assertEqual(data["description"], "")
+        self.assertFalse(data["is_done"])
+        self.assertIn("created_at", data)
