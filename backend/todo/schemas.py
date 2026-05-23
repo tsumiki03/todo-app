@@ -1,5 +1,5 @@
 from datetime import datetime
-from ninja import Schema
+from ninja import Schema, Field
 
 
 class HealthCheckSchema(Schema):
@@ -15,7 +15,7 @@ class TodoSchema(Schema):
 
 
 class TodoCreateSchema(Schema):
-    title: str
+    title: str = Field(..., min_length=1, max_length=200)
     description: str
 
 
