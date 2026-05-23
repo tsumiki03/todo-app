@@ -1,6 +1,6 @@
 from ninja import Router
 from .models import Todo
-from .schemas import HealthCheckSchema, TodoSchema
+from .schemas import HealthCheckSchema, TodoSchema, TodoCreateSchema
 
 router = Router()
 
@@ -13,3 +13,9 @@ def health_check(request):
 @router.get("/", response=list[TodoSchema])
 def get_todos(request):
     return list(Todo.objects.all().order_by("-created_at"))
+
+
+@router.post("/", response=TodoSchema)
+def create_todo(request, data: TodoCreateSchema):
+    todo = Todo.objects.create(**data.dict())
+    return todo
