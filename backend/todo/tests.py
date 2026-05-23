@@ -129,3 +129,18 @@ class TodoPostApiTests(TestCase):
         self.assertEqual(data["description"], "")
         self.assertFalse(data["is_done"])
         self.assertIn("created_at", data)
+
+    def test_success_create_todo_description_omitted(self):
+        """descriptionが省略されていても登録が成功すること"""
+        payload = {"title": "テストタスク"}
+        response = self.ninja_client.post("/", json=payload)
+
+        self.assertEqual(response.status_code, 200)
+        data = response.json()
+        self.assertEqual(Todo.objects.count(), 1)
+        created_todo = Todo.objects.first()
+        self.assertEqual(data["id"], created_todo.id)
+        self.assertEqual(data["title"], "テストタスク")
+        self.assertEqual(data["description"], "")
+        self.assertFalse(data["is_done"])
+        self.assertIn("created_at", data)
