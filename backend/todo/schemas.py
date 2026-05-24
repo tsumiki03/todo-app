@@ -20,6 +20,6 @@ class TodoCreateSchema(Schema):
 
 
 class TodoUpdateSchema(Schema):
-    title: str | None = None
+    title: str | None = Field(None, min_length=1, max_length=200)
     description: str | None = None
     is_done: bool | None = None
