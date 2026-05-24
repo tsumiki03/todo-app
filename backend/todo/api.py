@@ -24,7 +24,7 @@ def create_todo(request, data: TodoCreateSchema):
 
 @router.put("/{todo_id}", response=TodoSchema)
 def update_todo(request, todo_id: int, data: TodoUpdateSchema):
-    todo = get_object_or_404(Todo, id=todo_id) 
+    todo = get_object_or_404(Todo, id=todo_id)
     update_data = data.dict(exclude_unset=True)
     for attr, value in update_data.items():
         setattr(todo, attr, value)
