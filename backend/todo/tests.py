@@ -144,3 +144,144 @@ class TodoPostApiTests(TestCase):
         self.assertEqual(data["description"], "")
         self.assertFalse(data["is_done"])
         self.assertIn("created_at", data)
+
+
+class TodoPutApiTests(TestCase):
+    def setUp(self):
+        self.ninja_client = TestClient(router)
+        self.todo = Todo.objects.create(
+            user_id="mock-user-123", title="テストタスク", description="テスト説明"
+        )
+
+    def test_success_update_todo(self):
+        """全フィールドを変更する場合、問題なく変更できること"""
+        payload = {"title": "修正テストタスク", "description": "修正テスト説明", "is_done": True}
+        response = self.ninja_client.put(f"/{self.todo.id}", json=payload)
+
+        self.assertEqual(response.status_code, 200)
+        data = response.json()
+        self.assertEqual(Todo.objects.count(), 1)
+        updated_todo = Todo.objects.first()
+
+        self.assertEqual(self.todo.id, data["id"])
+        self.assertEqual(data["id"], updated_todo.id)
+
+        self.assertEqual(data["title"], payload["title"])
+        self.assertEqual(data["description"], payload["description"])
+        self.assertTrue(data["is_done"])
+
+        self.assertEqual(updated_todo.created_at, self.todo.created_at)
+        self.assertEqual(updated_todo.title, payload["title"])
+        self.assertEqual(updated_todo.description, payload["description"])
+        self.assertTrue(data["is_done"])
+
+    def test_success_update_todo_empty_json(self):
+        """空のJSONを送った場合、元のデータが変更されないこと"""
+        payload = {}
+        response = self.ninja_client.put(f"/{self.todo.id}", json=payload)
+
+        self.assertEqual(response.status_code, 200)
+        data = response.json()
+        self.assertEqual(Todo.objects.count(), 1)
+        updated_todo = Todo.objects.first()
+        self.assertEqual(self.todo.id, data["id"])
+        self.assertEqual(data["id"], updated_todo.id)
+
+        self.assertEqual(data["title"], "テストタスク")
+        self.assertEqual(data["description"], "テスト説明")
+        self.assertFalse(data["is_done"])
+
+        self.assertEqual(updated_todo.created_at, self.todo.created_at)
+        self.assertEqual(updated_todo.title, "テストタスク")
+        self.assertEqual(updated_todo.description, "テスト説明")
+        self.assertFalse(updated_todo.is_done)
+
+    def test_success_update_todo_is_done_only(self):
+        """is_done のみを変更した場合、他のフィールドは変更されないこと"""
+        payload = {"is_done": True}
+        response = self.ninja_client.put(f"/{self.todo.id}", json=payload)
+
+        self.assertEqual(response.status_code, 200)
+        data = response.json()
+        self.assertEqual(Todo.objects.count(), 1)
+        updated_todo = Todo.objects.first()
+        self.assertEqual(self.todo.id, data["id"])
+        self.assertEqual(data["id"], updated_todo.id)
+
+        self.assertEqual(data["title"], "テストタスク")
+        self.assertEqual(data["description"], "テスト説明")
+        self.assertTrue(data["is_done"])
+
+        self.assertEqual(updated_todo.created_at, self.todo.created_at)
+        self.assertEqual(updated_todo.title, "テストタスク")
+        self.assertEqual(updated_todo.description, "テスト説明")
+        self.assertTrue(updated_todo.is_done)
+
+    def test_success_update_todo_title_max_length(self):
+        """タイトルが最大長さちょうどの場合、変更が成功すること"""
+        long_title = "a" * 200
+        payload = {"title": long_title}
+        response = self.ninja_client.put(f"/{self.todo.id}", json=payload)
+
+        self.assertEqual(response.status_code, 200)
+        data = response.json()
+        self.assertEqual(Todo.objects.count(), 1)
+        updated_todo = Todo.objects.first()
+        self.assertEqual(self.todo.id, data["id"])
+        self.assertEqual(data["id"], updated_todo.id)
+
+        self.assertEqual(data["title"], long_title)
+        self.assertEqual(data["description"], "テスト説明")
+        self.assertFalse(data["is_done"])
+
+        self.assertEqual(updated_todo.created_at, self.todo.created_at)
+        self.assertEqual(updated_todo.title, long_title)
+        self.assertEqual(updated_todo.description, "テスト説明")
+        self.assertFalse(updated_todo.is_done)
+
+    def test_fail_update_todo_title_empty(self):
+        """タイトルが空文字で送った場合、422エラーが返り元のデータは変更されないこと"""
+        payload = {"title": "", "description": "修正テスト説明", "is_done": True}
+        response = self.ninja_client.put(f"/{self.todo.id}", json=payload)
+
+        self.assertEqual(response.status_code, 422)
+        self.assertEqual(Todo.objects.count(), 1)
+        todo = Todo.objects.first()
+
+        self.assertEqual(todo.id, self.todo.id)
+        self.assertEqual(todo.created_at, self.todo.created_at)
+        self.assertEqual(todo.title, "テストタスク")
+        self.assertEqual(todo.description, "テスト説明")
+        self.assertFalse(todo.is_done)
+
+    def test_fail_update_todo_long_title(self):
+        """タイトルが最大長さよりも長い場合、422エラーが返り元のデータは変更されないこと"""
+        long_title = "a" * 201
+        payload = {"title": long_title, "description": "修正テスト説明", "is_done": True}
+        response = self.ninja_client.put(f"/{self.todo.id}", json=payload)
+
+        self.assertEqual(response.status_code, 422)
+        self.assertEqual(Todo.objects.count(), 1)
+        todo = Todo.objects.first()
+
+        self.assertEqual(todo.id, self.todo.id)
+        self.assertEqual(todo.created_at, self.todo.created_at)
+        self.assertEqual(todo.title, "テストタスク")
+        self.assertEqual(todo.description, "テスト説明")
+        self.assertFalse(todo.is_done)
+
+    def test_fail_update_todo_id_not_exist(self):
+        """指定したIDのデータが存在しない場合、404エラーが返り元のデータは変更されないこと"""
+        id_not_exist = 999
+        payload = {"title": "修正テストタスク", "description": "修正テスト説明", "is_done": True}
+        response = self.ninja_client.put(f"/{id_not_exist}", json=payload)
+
+        self.assertEqual(response.status_code, 404)
+        self.assertEqual(Todo.objects.count(), 1)
+        todo = Todo.objects.first()
+
+        self.assertEqual(todo.id, self.todo.id)
+        self.assertEqual(todo.created_at, self.todo.created_at)
+        self.assertEqual(todo.title, "テストタスク")
+        self.assertEqual(todo.description, "テスト説明")
+        self.assertFalse(todo.is_done)
