@@ -1,6 +1,7 @@
 from ninja import Router
 from .models import Todo
-from .schemas import HealthCheckSchema, TodoSchema, TodoCreateSchema
+from .schemas import HealthCheckSchema, TodoSchema, TodoCreateSchema, TodoUpdateSchema
+from django.shortcuts import get_object_or_404
 
 router = Router()
 
@@ -18,4 +19,14 @@ def get_todos(request):
 @router.post("/", response=TodoSchema)
 def create_todo(request, data: TodoCreateSchema):
     todo = Todo.objects.create(**data.dict())
+    return todo
+
+
+@router.put("/{todo_id}", response=TodoSchema)
+def update_todo(request, todo_id: int, data: TodoUpdateSchema):
+    todo = get_object_or_404(Todo, id=todo_id) 
+    update_data = data.dict(exclude_unset=True)
+    for attr, value in update_data.items():
+        setattr(todo, attr, value)
+    todo.save()
     return todo
