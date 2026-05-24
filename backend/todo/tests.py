@@ -155,7 +155,11 @@ class TodoPutApiTests(TestCase):
 
     def test_success_update_todo(self):
         """全フィールドを変更する場合、問題なく変更できること"""
-        payload = {"title": "修正テストタスク", "description": "修正テスト説明", "is_done": True}
+        payload = {
+            "title": "修正テストタスク",
+            "description": "修正テスト説明",
+            "is_done": True,
+        }
         response = self.ninja_client.put(f"/{self.todo.id}", json=payload)
 
         self.assertEqual(response.status_code, 200)
@@ -257,7 +261,11 @@ class TodoPutApiTests(TestCase):
     def test_fail_update_todo_long_title(self):
         """タイトルが最大長さよりも長い場合、422エラーが返り元のデータは変更されないこと"""
         long_title = "a" * 201
-        payload = {"title": long_title, "description": "修正テスト説明", "is_done": True}
+        payload = {
+            "title": long_title,
+            "description": "修正テスト説明",
+            "is_done": True,
+        }
         response = self.ninja_client.put(f"/{self.todo.id}", json=payload)
 
         self.assertEqual(response.status_code, 422)
@@ -273,7 +281,11 @@ class TodoPutApiTests(TestCase):
     def test_fail_update_todo_id_not_exist(self):
         """指定したIDのデータが存在しない場合、404エラーが返り元のデータは変更されないこと"""
         id_not_exist = 999
-        payload = {"title": "修正テストタスク", "description": "修正テスト説明", "is_done": True}
+        payload = {
+            "title": "修正テストタスク",
+            "description": "修正テスト説明",
+            "is_done": True,
+        }
         response = self.ninja_client.put(f"/{id_not_exist}", json=payload)
 
         self.assertEqual(response.status_code, 404)
