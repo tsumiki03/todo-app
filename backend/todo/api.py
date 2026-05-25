@@ -30,3 +30,10 @@ def update_todo(request, todo_id: int, data: TodoUpdateSchema):
         setattr(todo, attr, value)
     todo.save()
     return todo
+
+
+@router.delete("/{todo_id}")
+def delete_todo(request, todo_id: int):
+    todo = get_object_or_404(Todo, id=todo_id)
+    todo.delete()
+    return {"success": True}
