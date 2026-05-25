@@ -303,7 +303,8 @@ class TodoDeleteApiTests(TestCase):
     def setUp(self):
         self.ninja_client = TestClient(router)
         self.todo = Todo.objects.create(
-            user_id="mock-user-123", title="テストタスク", description="テスト説明")
+            user_id="mock-user-123", title="テストタスク", description="テスト説明"
+        )
 
     def test_success_delete_todo(self):
         """存在するIDを指定した場合、そのデータのみ削除され、既存のデータに影響がないこと"""
