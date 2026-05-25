@@ -297,3 +297,43 @@ class TodoPutApiTests(TestCase):
         self.assertEqual(todo.title, "テストタスク")
         self.assertEqual(todo.description, "テスト説明")
         self.assertFalse(todo.is_done)
+
+
+class TodoDeleteApiTests(TestCase):
+    def setUp(self):
+        self.ninja_client = TestClient(router)
+        self.todo = Todo.objects.create(
+            user_id="mock-user-123", title="テストタスク", description="テスト説明")
+
+    def test_success_delete_todo(self):
+        """存在するIDを指定した場合、そのデータのみ削除され、既存のデータに影響がないこと"""
+        other_todo = Todo.objects.create(title="別のタスク")
+        response = self.ninja_client.delete(f"/{self.todo.id}")
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json(), {"success": True})
+
+        self.assertFalse(Todo.objects.filter(id=self.todo.id).exists())
+
+        self.assertEqual(Todo.objects.count(), 1)
+        todo = Todo.objects.first()
+        self.assertEqual(todo.id, other_todo.id)
+        self.assertEqual(todo.created_at, other_todo.created_at)
+        self.assertEqual(todo.title, other_todo.title)
+        self.assertEqual(todo.description, other_todo.description)
+        self.assertEqual(todo.is_done, other_todo.is_done)
+
+    def test_fail_delete_todo_not_exist(self):
+        """存在しないIDを指定した場合、404 エラーが返り、既存のデータに影響がないこと"""
+        id_not_exist = 999
+        response = self.ninja_client.delete(f"/{id_not_exist}")
+
+        self.assertEqual(response.status_code, 404)
+        self.assertEqual(Todo.objects.count(), 1)
+        todo = Todo.objects.first()
+
+        self.assertEqual(todo.id, self.todo.id)
+        self.assertEqual(todo.created_at, self.todo.created_at)
+        self.assertEqual(todo.title, "テストタスク")
+        self.assertEqual(todo.description, "テスト説明")
+        self.assertFalse(todo.is_done)
