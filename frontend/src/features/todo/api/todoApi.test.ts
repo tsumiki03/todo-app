@@ -2,7 +2,6 @@ import { describe, test, expect } from "vitest";
 import { todoApi } from "./todoApi";
 
 describe("todoApi", () => {
-
   describe("getAll", () => {
     test("Todo一覧を正しく取得できること", async () => {
       const todos = await todoApi.getAll();
@@ -14,7 +13,7 @@ describe("todoApi", () => {
         title: "Learn MSW",
         description: "Read the docs",
         is_done: false,
-        created_at: "2026-01-01T00:00:00Z"
+        created_at: "2026-01-01T00:00:00Z",
       });
     });
   });
@@ -23,7 +22,7 @@ describe("todoApi", () => {
     test("Todoを新規作成できること", async () => {
       const newInput = {
         title: "New Task",
-        description: "Description of New Task"
+        description: "Description of New Task",
       };
 
       const createdTodo = await todoApi.create(newInput);
@@ -66,4 +65,4 @@ describe("todoApi", () => {
       await expect(todoApi.delete(999)).rejects.toThrow();
     });
   });
-})
+});

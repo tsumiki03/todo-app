@@ -4,7 +4,6 @@ import type { Todo, TodoCreateInput, TodoUpdateInput } from "../types";
 const API_BASE = "/api/todo";
 
 export const todoApi = {
-  
   getAll: async (): Promise<Todo[]> => {
     const res = await api.get(`${API_BASE}/`);
     return res.data;
