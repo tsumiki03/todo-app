@@ -1,4 +1,7 @@
 import { http, HttpResponse } from "msw";
+
+const BASE_URL = import.meta.env.VITE_API_BASE_URL || "";
+
 import type {
   Todo,
   TodoCreateInput,
@@ -16,17 +19,17 @@ const mockTodos: Todo[] = [
 ];
 
 export const handlers = [
-  http.get("/api/todo/health", () => {
+  http.get(`${BASE_URL}/api/todo/health`, () => {
     console.log("MSW: Intercepted GET /api/todo/health");
     return HttpResponse.json({ status: "ok" });
   }),
 
-  http.get("/api/todo/", () => {
+  http.get(`${BASE_URL}/api/todo/`, () => {
     console.log("MSW: Intercepted GET /api/todo/");
     return HttpResponse.json(mockTodos);
   }),
 
-  http.post("/api/todo/", async ({ request }) => {
+  http.post(`${BASE_URL}/api/todo/`, async ({ request }) => {
     console.log("MSW: Intercepted POST /api/todo/");
     const nextTodo = (await request.json()) as TodoCreateInput;
     const newTodo: Todo = {
@@ -38,7 +41,7 @@ export const handlers = [
     return HttpResponse.json(newTodo, { status: 200 });
   }),
 
-  http.put("/api/todo/:todo_id", async ({ request, params }) => {
+  http.put(`${BASE_URL}/api/todo/:todo_id`, async ({ request, params }) => {
     const { todo_id } = params;
     console.log(`MSW: Intercepted PUT /api/todo/${todo_id}`);
     const updateTodoInput = (await request.json()) as TodoUpdateInput;
@@ -58,7 +61,7 @@ export const handlers = [
     return HttpResponse.json(updatedTodo, { status: 200 });
   }),
 
-  http.delete("/api/todo/:todo_id", ({ params }) => {
+  http.delete(`${BASE_URL}/api/todo/:todo_id`, ({ params }) => {
     const { todo_id } = params;
     console.log(`MSW: Intercepted DELETE /api/todo/${todo_id}`);
     const targetTodo = mockTodos.find((t) => t.id === Number(todo_id));
