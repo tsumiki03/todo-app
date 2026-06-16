@@ -1,11 +1,14 @@
 import { useState } from "react";
-import type { Todo } from "../types/";
+import type { Todo, TodoUpdateInput } from "../types/";
 
 type TodoItemProps = {
   todo: Todo;
+  onToggle: (id: number) => Promise<void>;
+  onUpdate: (id: number, fields: TodoUpdateInput) => Promise<void>;
+  onDelete: (id: number) => Promise<void>;
 };
 
-export const TodoItem = ({ todo }: TodoItemProps) => {
+export const TodoItem = ({ todo, onUpdate, onToggle, onDelete }: TodoItemProps) => {
   const [editTitle, setEditTitle] = useState(todo.title);
   const [editDesc, setEditDesc] = useState(todo.description || "");
 
@@ -16,6 +19,7 @@ export const TodoItem = ({ todo }: TodoItemProps) => {
         <input
           type="checkbox"
           checked={todo.is_done}
+          onChange={() => onToggle(todo.id)}
           className="checkbox checkbox-primary checkbox-md"
         />
       </div>
@@ -48,11 +52,19 @@ export const TodoItem = ({ todo }: TodoItemProps) => {
 
           <div className="flex justify-end items-center pt-2">
             <button
+              onClick={(e) => {
+                e.preventDefault();
+                onDelete(todo.id);
+              }}
               className="btn btn-soft btn-error btn-xs"
             >
               削除
             </button>
             <button
+              onClick={(e) => {
+                e.preventDefault();
+                onUpdate(todo.id, {title: editTitle, description: editDesc});
+              }}
               className="btn btn-soft btn-primary btn-sm px-6"
             >
               保存
