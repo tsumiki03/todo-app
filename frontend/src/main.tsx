@@ -5,7 +5,7 @@ import "./index.css";
 import { TodoApp } from "./features/todo/components/TodoApp.tsx"
 
 async function enableMocking() {
-  if (!import.meta.env.DEV) {
+  if (import.meta.env.VITE_ENABLE_MOCK !== "true") {
     return;
   }
  
