@@ -8,7 +8,7 @@ export type Todo = {
 
 export type TodoCreateInput = {
   title: string;
-  description: string;
+  description?: string;
 };
 
 export type TodoUpdateInput = {

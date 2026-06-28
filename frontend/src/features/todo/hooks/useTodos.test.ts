@@ -1,8 +1,13 @@
-import { describe, test, expect } from "vitest";
+import { describe, test, expect, beforeEach } from "vitest";
 import { renderHook, waitFor, act } from "@testing-library/react";
 import { useTodos } from "./useTodos";
+import { resetMockTodos } from "../../../mocks/handlers";
 
 describe("useTodos", () => {
+  beforeEach(() => {
+    resetMockTodos();
+  });
+
   test("初期化時にTodo一覧を自動的に取得し、todosに格納されること", async () => {
     const { result } = renderHook(() => useTodos());
 

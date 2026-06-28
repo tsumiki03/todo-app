@@ -21,7 +21,7 @@ export const useTodos = () => {
     fetchTodos();
   }, []);
 
-  const addTodo = async (title: string, description: string) => {
+  const addTodo = async (title: string, description?: string) => {
     try {
       const created = await todoApi.create({ title, description });
       setTodos((prev) => [created, ...prev]);
