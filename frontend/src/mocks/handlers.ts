@@ -8,7 +8,7 @@ import type {
   TodoUpdateInput,
 } from "../features/todo/types";
 
-const mockTodos: Todo[] = [
+const INITIAL_TODOS: Todo[] = [
   {
     id: 1,
     title: "Learn MSW",
@@ -17,6 +17,12 @@ const mockTodos: Todo[] = [
     created_at: "2026-01-01T00:00:00Z",
   },
 ];
+
+export let mockTodos: Todo[] = [...INITIAL_TODOS];
+
+export const resetMockTodos = () => {
+  mockTodos = [...INITIAL_TODOS];
+};
 
 export const handlers = [
   http.get(`${BASE_URL}/api/todo/health`, () => {

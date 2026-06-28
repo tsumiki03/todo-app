@@ -1,7 +1,12 @@
-import { describe, test, expect } from "vitest";
+import { describe, test, expect, beforeEach } from "vitest";
 import { todoApi } from "./todoApi";
+import { resetMockTodos } from "../../../mocks/handlers";
 
 describe("todoApi", () => {
+  beforeEach(() => {
+    resetMockTodos();
+  });
+
   describe("getAll", () => {
     test("Todo一覧を正しく取得できること", async () => {
       const todos = await todoApi.getAll();
