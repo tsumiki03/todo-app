@@ -2,15 +2,15 @@ import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import "./index.css";
 // import App from "./App.tsx";
-import { TodoApp } from "./features/todo/components/TodoApp.tsx"
+import { TodoApp } from "./features/todo/components/TodoApp.tsx";
 
 async function enableMocking() {
   if (import.meta.env.VITE_ENABLE_MOCK !== "true") {
     return;
   }
- 
-  const { worker } = await import('./mocks/browser');
- 
+
+  const { worker } = await import("./mocks/browser");
+
   return worker.start({
     onUnhandledRequest: "bypass",
   });

@@ -8,13 +8,17 @@ type TodoItemProps = {
   onDelete: (id: number) => Promise<void>;
 };
 
-export const TodoItem = ({ todo, onUpdate, onToggle, onDelete }: TodoItemProps) => {
+export const TodoItem = ({
+  todo,
+  onUpdate,
+  onToggle,
+  onDelete,
+}: TodoItemProps) => {
   const [editTitle, setEditTitle] = useState(todo.title);
   const [editDesc, setEditDesc] = useState(todo.description || "");
 
   return (
     <div className="flex items-start gap-3 w-full mb-3">
-
       <div className="pt-4 flex-none">
         <input
           type="checkbox"
@@ -25,7 +29,6 @@ export const TodoItem = ({ todo, onUpdate, onToggle, onDelete }: TodoItemProps) 
       </div>
 
       <details className="collapse collapse-plus border border-base-300 bg-base-100 rounded-box shadow-sm flex-1">
-
         <summary className="collapse-title flex items-center pr-12">
           <input
             type="text"
@@ -38,7 +41,7 @@ export const TodoItem = ({ todo, onUpdate, onToggle, onDelete }: TodoItemProps) 
         </summary>
 
         <div className="collapse-content space-y-4 border-t border-base-200 pt-4 bg-base-50/50">
-            <fieldset className="fieldset w-full">
+          <fieldset className="fieldset w-full">
             <legend className="fieldset-legend font-semibold text-xs text-base-content/60">
               説明
             </legend>
@@ -63,17 +66,14 @@ export const TodoItem = ({ todo, onUpdate, onToggle, onDelete }: TodoItemProps) 
             <button
               onClick={(e) => {
                 e.preventDefault();
-                onUpdate(todo.id, {title: editTitle, description: editDesc});
+                onUpdate(todo.id, { title: editTitle, description: editDesc });
               }}
               className="btn btn-soft btn-primary btn-sm px-6"
             >
               保存
             </button>
           </div>
-
         </div>
-
-
       </details>
     </div>
   );

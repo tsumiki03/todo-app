@@ -25,7 +25,10 @@ export const TodoInput = ({ onAdd }: TodoInputProps) => {
   };
 
   return (
-    <form onSubmit={handleSubmit} className="w-full mb-8 p-4 bg-base/200/40 rounded-box border border-base-200 space-y-3">
+    <form
+      onSubmit={handleSubmit}
+      className="w-full mb-8 p-4 bg-base/200/40 rounded-box border border-base-200 space-y-3"
+    >
       <fieldset className="fieldset w-full">
         <legend className="fieldset-legend font-bold text-xs text-base-content/70">
           タイトル
