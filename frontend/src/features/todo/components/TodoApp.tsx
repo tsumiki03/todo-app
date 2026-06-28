@@ -1,4 +1,5 @@
 import { TodoItem } from "./TodoItem";
+import { TodoInput } from "./TodoInput";
 import { useTodos } from "../hooks/useTodos";
 
 export const TodoApp = () => {
@@ -23,9 +24,7 @@ export const TodoApp = () => {
             </div>
           )}
 
-          <div className="mb-6 p-4 bg-base-200/50 rounded-box text-center text-xs text-base-content/40 italic">
-            ここに TodoInput (新規追加フォーム)
-          </div>
+          <TodoInput onAdd={addTodo} /> 
 
           <div className="space-y-1">
             {todos.length === 0 ? (
